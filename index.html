@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Management System</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 860px; margin: 32px auto; padding: 0 16px; background: #f6f8fa; }
+    .card { background: #fff; padding: 18px; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); margin-bottom: 18px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; }
+    input { padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 6px; flex: 1; min-width: 140px; }
+    button { padding: 9px 14px; border: none; border-radius: 6px; cursor: pointer; background: #2563eb; color: #fff; }
+    button.secondary { background: #475569; }
+    button.danger { background: #dc2626; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { padding: 10px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+    #status { margin-bottom: 12px; font-weight: 600; color: #0f766e; }
+    #status.error { color: #b91c1c; }
+  </style>
+</head>
+<body>
+  <h2>Student Management System</h2>
+  <div id="status"></div>
+
+  <div class="card">
+    <h3 id="form-title">Add New Student</h3>
+    <form id="student-form" class="row">
+      <input id="name" type="text" placeholder="Student Name" required />
+      <input id="roll" type="text" placeholder="Roll Number" required />
+      <input id="age" type="number" placeholder="Age" min="1" required />
+      <button type="submit" id="submit-btn">Add Student</button>
+      <button type="button" id="cancel-btn" class="secondary" style="display:none;">Cancel</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <input id="search-roll" type="text" placeholder="Search by Roll Number" />
+      <button type="button" onclick="loadStudents(document.getElementById('search-roll').value)">Search</button>
+      <button type="button" class="secondary" onclick="resetSearch()">Show All</button>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Roll Number</th>
+          <th>Name</th>
+          <th>Age</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="student-tbody"></tbody>
+    </table>
+  </div>
+
+  <script>
+    let editingRoll = null;
+
+    function setStatus(msg, isError = false) {
+      const el = document.getElementById("status");
+      el.textContent = msg;
+      el.className = isError ? "error" : "";
+    }
+
+    async function loadStudents(roll = "") {
+      const url = roll ? `/api/students?roll=${encodeURIComponent(roll.trim())}` : "/api/students";
+      const res = await fetch(url);
+      const data = await res.json();
+      const tbody = document.getElementById("student-tbody");
+      tbody.innerHTML = "";
+
+      if (!data.length) {
+        tbody.innerHTML = `<tr><td colspan="4">No Student Found!</td></tr>`;
+        return;
+      }
+
+      for (const s of data) {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${escapeHtml(s.roll)}</td>
+          <td>${escapeHtml(s.name)}</td>
+          <td>${escapeHtml(s.age)}</td>
+          <td>
+            <button onclick='startEdit(${JSON.stringify(s)})'>Edit</button>
+            <button class="danger" onclick='deleteStudent(${JSON.stringify(String(s.roll))})'>Delete</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      }
+    }
+
+    function startEdit(student) {
+      editingRoll = String(student.roll);
+      document.getElementById("form-title").textContent = `Update Student (Roll: ${editingRoll})`;
+      document.getElementById("name").value = student.name;
+      document.getElementById("roll").value = student.roll;
+      document.getElementById("roll").disabled = true;
+      document.getElementById("age").value = student.age;
+      document.getElementById("submit-btn").textContent = "Update Student";
+      document.getElementById("cancel-btn").style.display = "inline-block";
+    }
+
+    function cancelEdit() {
+      editingRoll = null;
+      document.getElementById("form-title").textContent = "Add New Student";
+      document.getElementById("student-form").reset();
+      document.getElementById("roll").disabled = false;
+      document.getElementById("submit-btn").textContent = "Add Student";
+      document.getElementById("cancel-btn").style.display = "none";
+    }
+
+    document.getElementById("cancel-btn").addEventListener("click", cancelEdit);
+
+    document.getElementById("student-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("name").value.trim();
+      const roll = document.getElementById("roll").value.trim();
+      const age = document.getElementById("age").value.trim();
+
+      const isEdit = editingRoll !== null;
+      const res = await fetch(isEdit ? `/api/students/${encodeURIComponent(editingRoll)}` : "/api/students", {
+        method: isEdit ? "PUT" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(isEdit ? { name, age } : { name, roll, age })
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        setStatus(data.error || "Operation failed.", true);
+        return;
+      }
+
+      setStatus(data.message);
+      cancelEdit();
+      loadStudents();
+    });
+
+    async function deleteStudent(roll) {
+      const res = await fetch(`/api/students/${encodeURIComponent(roll)}`, { method: "DELETE" });
+      const data = await res.json();
+      if (!res.ok) {
+        setStatus(data.error || "Delete failed.", true);
+        return;
+      }
+      setStatus(data.message);
+      loadStudents();
+    }
+
+    function resetSearch() {
+      document.getElementById("search-roll").value = "";
+      loadStudents();
+    }
+
+    index.html
+    loadStudents();
+  </script>
+</body>
+</html>

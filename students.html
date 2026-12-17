@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EduCore — Student Data Management</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #09090b;
+            --bg-elevated: #111114;
+            --bg-card: #16161a;
+            --bg-hover: #1f1f24;
+            --border: #27272a;
+            --border-light: #3f3f46;
+            --text-main: #fafafa;
+            --text-sub: #a1a1aa;
+            --text-muted: #71717a;
+            --accent: #3b82f6;
+            --accent-hover: #2563eb;
+            --accent-glow: rgba(59, 130, 246, 0.16);
+            --green: #10b981;
+            --green-bg: rgba(16, 185, 129, 0.12);
+            --amber: #f59e0b;
+            --amber-bg: rgba(245, 158, 11, 0.12);
+            --red: #ef4444;
+            --red-bg: rgba(239, 68, 68, 0.12);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-main);
+            background-image:
+                radial-gradient(ellipse 75% 40% at 50% -15%, rgba(59, 130, 246, 0.18), transparent 70%),
+                radial-gradient(circle at 85% 10%, rgba(16, 185, 129, 0.08), transparent 35%);
+            color: var(--text-main);
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .mono {
+            font-family: "JetBrains Mono", monospace;
+        }
+
+        /* Navbar */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: rgba(9, 9, 11, 0.82);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .navbar-inner {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 14px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: var(--text-main);
+        }
+
+        .brand-mark {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            display: grid;
+            place-items: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: #fff;
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.35);
+        }
+
+        .brand-name {
+            font-weight: 700;
+            font-size: 1.05rem;
+            letter-spacing: -0.02em;
+        }
+
+        .brand-tag {
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--text-sub);
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 2px 8px;
+            border-radius: 6px;
+        }
+
+        .live-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: var(--green-bg);
+            border: 1px solid rgba(16, 185, 129, 0.28);
+            color: #34d399;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+
+        .live-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--green);
+            box-shadow: 0 0 8px var(--green);
+        }
+
+        /* Container */
+        .container {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 28px 24px 64px;
+        }
+
+        /* Sleek Hero Header (Replaces Popups) */
+        .hero-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 24px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .hero-kicker {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #60a5fa;
+            margin-bottom: 6px;
+        }
+
+        .hero-header h1 {
+            margin: 0 0 6px;
+            font-size: 1.65rem;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+        }
+
+        .hero-header p {
+            margin: 0;
+            font-size: 0.9rem;
+            color: var(--text-sub);
+        }
+
+        /* KPI Cards */
+        .kpi-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        @media (max-width: 768px) {
+            .kpi-row { grid-template-columns: 1fr; }
+        }
+
+        .kpi {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 18px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .kpi-title {
+            font-size: 0.76rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
+        }
+
+        .kpi-num {
+            margin-top: 6px;
+            font-size: 1.7rem;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+        }
+
+        .kpi-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: var(--accent-glow);
+            border: 1px solid rgba(59, 130, 246, 0.25);
+            color: #60a5fa;
+            display: grid;
+            place-items: center;
+        }
+
+        /* Alerts */
+        .banner-alert {
+            padding: 12px 16px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 0.88rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .banner-success {
+            background: var(--green-bg);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            color: #6ee7b7;
+        }
+
+        .banner-error {
+            background: var(--red-bg);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #fca5a5;
+        }
+
+        /* Main Grid */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        @media (max-width: 960px) {
+            .main-grid { grid-template-columns: 1fr; }
+        }
+
+        .box {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 22px;
+        }
+
+        .box-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 14px;
+            margin-bottom: 18px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .box-title {
+            margin: 0;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .badge {
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            padding: 3px 9px;
+            border-radius: 999px;
+            background: var(--accent-glow);
+            color: #60a5fa;
+            border: 1px solid rgba(59, 130, 246, 0.25);
+        }
+
+        .badge.edit {
+            background: var(--amber-bg);
+            color: #fbbf24;
+            border-color: rgba(245, 158, 11, 0.28);
+        }
+
+        /* Inputs & Buttons */
+        .field { margin-bottom: 14px; }
+
+        .field label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--text-sub);
+            margin-bottom: 6px;
+        }
+
+        .input, .select {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 9px;
+            border: 1px solid var(--border-light);
+            background: var(--bg-main);
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 0.9rem;
+            outline: none;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+
+        .input:focus, .select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        .input:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 10px 15px;
+            border-radius: 9px;
+            border: 1px solid var(--border-light);
+            background: var(--bg-card);
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 0.86rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.15s ease;
+        }
+
+        .btn:hover { background: var(--bg-hover); }
+
+        .btn-primary {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+        }
+
+        .btn-primary:hover { background: var(--accent-hover); }
+
+        .btn-sm { padding: 6px 11px; font-size: 0.78rem; border-radius: 7px; }
+
+        .btn-edit {
+            background: var(--amber-bg);
+            border-color: rgba(245, 158, 11, 0.28);
+            color: #fbbf24;
+        }
+
+        .btn-edit:hover { background: rgba(245, 158, 11, 0.22); }
+
+        .btn-delete {
+            background: var(--red-bg);
+            border-color: rgba(239, 68, 68, 0.28);
+            color: #f87171;
+        }
+
+        .btn-delete:hover { background: rgba(239, 68, 68, 0.22); }
+
+        .btn-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .btn-row .btn-primary { flex: 1; }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .search-group {
+            display: flex;
+            flex: 1;
+            min-width: 220px;
+            gap: 8px;
+        }
+
+        .select { width: auto; }
+
+        .tabs {
+            display: inline-flex;
+            background: var(--bg-main);
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 3px;
+        }
+
+        .tab-btn {
+            border: none;
+            background: transparent;
+            color: var(--text-sub);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .tab-btn.active {
+            background: var(--bg-hover);
+            color: var(--text-main);
+        }
+
+        /* Table */
+        .table-wrap {
+            display: none;
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+        }
+
+        .table-wrap.active { display: block; }
+        .cards-grid.hidden { display: none; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.89rem;
+        }
+
+        th {
+            background: var(--bg-main);
+            color: var(--text-muted);
+            font-size: 0.73rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        td {
+            padding: 13px 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: rgba(255, 255, 255, 0.02); }
+
+        .roll-chip {
+            display: inline-block;
+            padding: 3px 9px;
+            border-radius: 6px;
+            background: var(--accent-glow);
+            color: #60a5fa;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .row-btns { display: flex; gap: 8px; }
+
+        /* Cards */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+            gap: 14px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            transition: border-color 0.15s ease;
+        }
+
+        .card:hover { border-color: var(--border-light); }
+
+        .card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 9px;
+            background: var(--accent-glow);
+            color: #60a5fa;
+            font-weight: 700;
+            display: grid;
+            place-items: center;
+        }
+
+        .card h4 { margin: 0 0 4px; font-size: 0.98rem; }
+        .card p { margin: 0 0 14px; font-size: 0.83rem; color: var(--text-sub); }
+
+        .card-btns { display: flex; gap: 8px; }
+        .card-btns form { flex: 1; margin: 0; }
+        .card-btns .btn { width: 100%; }
+
+        .empty {
+            text-align: center;
+            padding: 44px 20px;
+            border: 1px dashed var(--border-light);
+            border-radius: 12px;
+            color: var(--text-sub);
+        }
+    </style>
+</head>
+<body>
+    <header class="navbar">
+        <div class="navbar-inner">
+            <a href="{{ url_for('students_page') }}" class="brand">
+                <div class="brand-mark">EC</div>
+                <span class="brand-name">EduCore</span>
+                <span class="brand-tag">v2.4</span>
+            </a>
+            <div class="live-badge mono">
+                <span class="live-dot"></span>
+                <span>AyushSoni.connected</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Clean Inline Welcome Header (No annoying popup) -->
+        <section class="hero-header">
+            <div>
+                <div class="hero-kicker">Welcome back, Ayush</div>
+                <h1>Student Data Management</h1>
+                <p>Manage enrollments, search records by roll number, and maintain automatic ascending roll indexing.</p>
+            </div>
+        </section>
+
+        <!-- KPIs -->
+        <section class="kpi-row">
+            <div class="kpi">
+                <div>
+                    <div class="kpi-title">Total Students</div>
+                    <div class="kpi-num" id="kpi-count">{{ students|length }}</div>
+                </div>
+                <div class="kpi-icon">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="kpi">
+                <div>
+                    <div class="kpi-title">Average Age</div>
+                    <div class="kpi-num" id="kpi-avg-age">—</div>
+                </div>
+                <div class="kpi-icon">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="kpi">
+                <div>
+                    <div class="kpi-title">Active View</div>
+                    <div class="kpi-num" style="font-size:1.1rem; margin-top:10px;" id="kpi-filter">
+                        {% if search_roll %}Roll #{{ search_roll }}{% else %}Ascending Roll Order{% endif %}
+                    </div>
+                </div>
+                <div class="kpi-icon">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>
+                        <line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
+                    </svg>
+                </div>
+            </div>
+        </section>
+
+        {% if message %}
+            <div class="banner-alert banner-success">✓ {{ message }}</div>
+        {% endif %}
+        {% if error %}
+            <div class="banner-alert banner-error">! {{ error }}</div>
+        {% endif %}
+
+        <div class="main-grid">
+            <!-- Form Panel -->
+            <aside class="box">
+                <div class="box-head">
+                    <h3 class="box-title">{% if edit_student %}Update Student{% else %}New Student{% endif %}</h3>
+                    <span class="badge {% if edit_student %}edit{% endif %}">{% if edit_student %}EDITING{% else %}CREATE{% endif %}</span>
+                </div>
+
+                {% if edit_student %}
+                    <form action="{{ url_for('update_student', roll=edit_student.get('roll', '')) }}" method="POST">
+                        <div class="field">
+                            <label>Roll Number</label>
+                            <input class="input mono" type="text" value="{{ edit_student.get('roll', '') }}" disabled />
+                        </div>
+                        <div class="field">
+                            <label for="edit-name">Full Name</label>
+                            <input id="edit-name" class="input" type="text" name="name" value="{{ edit_student.get('name', '') }}" required />
+                        </div>
+                        <div class="field">
+                            <label for="edit-age">Age (Years)</label>
+                            <input id="edit-age" class="input" type="number" name="age" value="{{ edit_student.get('age', '') }}" min="1" max="120" required />
+                        </div>
+                        <div class="btn-row">
+                            <button type="submit" class="btn btn-primary">Save Changes</button>
+                            <a href="{{ url_for('students_page') }}" class="btn">Cancel</a>
+                        </div>
+                    </form>
+                {% else %}
+                    <form action="{{ url_for('add_student') }}" method="POST">
+                        <div class="field">
+                            <label for="name">Full Name</label>
+                            <input id="name" class="input" type="text" name="name" placeholder="e.g. Ananya Verma" required />
+                        </div>
+                        <div class="field">
+                            <label for="roll">Roll Number</label>
+                            <input id="roll" class="input mono" type="text" name="roll" placeholder="e.g. 101" required />
+                        </div>
+                        <div class="field">
+                            <label for="age">Age (Years)</label>
+                            <input id="age" class="input" type="number" name="age" placeholder="e.g. 20" min="1" max="120" required />
+                        </div>
+                        <div class="btn-row">
+                            <button type="submit" class="btn btn-primary">+ Add Student</button>
+                        </div>
+                    </form>
+                {% endif %}
+            </aside>
+
+            <!-- Directory Panel -->
+            <section class="box">
+                <div class="box-head">
+                    <h3 class="box-title">Student Directory</h3>
+                    <div class="tabs">
+                        <button type="button" class="tab-btn" id="btn-card-view">Cards</button>
+                        <button type="button" class="tab-btn active" id="btn-table-view">Table</button>
+                    </div>
+                </div>
+
+                <div class="controls">
+                    <form class="search-group" action="{{ url_for('students_page') }}" method="GET">
+                        <input class="input" type="text" name="search_roll" value="{{ search_roll or '' }}" placeholder="Search Roll Number..." />
+                        <button type="submit" class="btn btn-primary">Lookup</button>
+                    </form>
+
+                    <input id="live-filter" class="input" type="text" placeholder="Instant filter..." style="max-width: 175px;" />
+
+                    <select id="sort-select" class="select">
+                        <option value="roll-asc" selected>Roll (Low → High)</option>
+                        <option value="name-asc">Name (A → Z)</option>
+                        <option value="age-asc">Age (Low → High)</option>
+                    </select>
+
+                    <a href="{{ url_for('students_page') }}" class="btn">Reset</a>
+                </div>
+
+                {% if students %}
+                    <div class="cards-grid hidden" id="cards-container">
+                        {% for student in students %}
+                            {% set roll_val = student.get('roll', '') %}
+                            {% set name_val = student.get('name', '') %}
+                            {% set age_val = student.get('age', '') %}
+                            <article class="card student-item" data-name="{{ name_val|lower }}" data-roll="{{ roll_val|lower }}" data-age="{{ age_val }}">
+                                <div class="card-top">
+                                    <div class="avatar">{{ (name_val[:1] or '?')|upper }}</div>
+                                    <span class="roll-chip mono">#{{ roll_val }}</span>
+                                </div>
+                                <h4>{{ name_val }}</h4>
+                                <p>Age: <strong>{{ age_val }}</strong> years</p>
+                                <div class="card-btns">
+                                    <a href="{{ url_for('students_page', edit_roll=roll_val) }}" class="btn btn-sm btn-edit">Edit</a>
+                                    <form class="delete-form" action="{{ url_for('delete_student', roll=roll_val) }}" method="POST" data-name="{{ name_val }}">
+                                        <button type="submit" class="btn btn-sm btn-delete">Delete</button>
+                                    </form>
+                                </div>
+                            </article>
+                        {% endfor %}
+                    </div>
+
+                    <div class="table-wrap active" id="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Roll No.</th>
+                                    <th>Name</th>
+                                    <th>Age</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-body">
+                                {% for student in students %}
+                                    {% set roll_val = student.get('roll', '') %}
+                                    {% set name_val = student.get('name', '') %}
+                                    {% set age_val = student.get('age', '') %}
+                                    <tr class="student-row" data-name="{{ name_val|lower }}" data-roll="{{ roll_val|lower }}" data-age="{{ age_val }}">
+                                        <td><span class="roll-chip mono">#{{ roll_val }}</span></td>
+                                        <td><strong>{{ name_val }}</strong></td>
+                                        <td>{{ age_val }} yrs</td>
+                                        <td>
+                                            <div class="row-btns">
+                                                <a href="{{ url_for('students_page', edit_roll=roll_val) }}" class="btn btn-sm btn-edit">Edit</a>
+                                                <form class="delete-form" action="{{ url_for('delete_student', roll=roll_val) }}" method="POST" data-name="{{ name_val }}" style="margin:0;">
+                                                    <button type="submit" class="btn btn-sm btn-delete">Delete</button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="empty">No student records found. Add a student from the left panel.</div>
+                {% endif %}
+            </section>
+        </div>
+    </main>
+
+    <script>
+        const cardsContainer = document.getElementById("cards-container");
+        const tableContainer = document.getElementById("table-container");
+        const tableBody = document.getElementById("table-body");
+        const cards = Array.from(document.querySelectorAll(".student-item"));
+        const rows = Array.from(document.querySelectorAll(".student-row"));
+        const filterInput = document.getElementById("live-filter");
+        const sortSelect = document.getElementById("sort-select");
+        const kpiCount = document.getElementById("kpi-count");
+        const kpiAvgAge = document.getElementById("kpi-avg-age");
+
+        function updateMetrics() {
+            const visibleRows = rows.filter((r) => r.style.display !== "none");
+            if (kpiCount) kpiCount.textContent = visibleRows.length;
+            if (kpiAvgAge) {
+                const ages = visibleRows.map((r) => Number(r.dataset.age)).filter((n) => !Number.isNaN(n) && n > 0);
+                kpiAvgAge.textContent = ages.length ? (ages.reduce((a, b) => a + b, 0) / ages.length).toFixed(1) + " yrs" : "—";
+            }
+        }
+
+        function sortRecords() {
+            const mode = sortSelect?.value || "roll-asc";
+            const cmp = (a, b) => {
+                if (mode === "name-asc") return a.dataset.name.localeCompare(b.dataset.name);
+                if (mode === "age-asc") return Number(a.dataset.age) - Number(b.dataset.age);
+                return a.dataset.roll.localeCompare(b.dataset.roll, undefined, { numeric: true });
+            };
+            if (cardsContainer) [...cards].sort(cmp).forEach((el) => cardsContainer.appendChild(el));
+            if (tableBody) [...rows].sort(cmp).forEach((el) => tableBody.appendChild(el));
+        }
+
+        const btnCardView = document.getElementById("btn-card-view");
+        const btnTableView = document.getElementById("btn-table-view");
+
+        function showTableView() {
+            btnTableView?.classList.add("active");
+            btnCardView?.classList.remove("active");
+            cardsContainer?.classList.add("hidden");
+            tableContainer?.classList.add("active");
+        }
+
+        function showCardView() {
+            btnCardView?.classList.add("active");
+            btnTableView?.classList.remove("active");
+            cardsContainer?.classList.remove("hidden");
+            tableContainer?.classList.remove("active");
+        }
+
+        btnCardView?.addEventListener("click", showCardView);
+        btnTableView?.addEventListener("click", showTableView);
+
+        function filterRecords() {
+            const q = (filterInput?.value || "").trim().toLowerCase();
+            cards.forEach((c) => { c.style.display = (!q || c.dataset.name.includes(q) || c.dataset.roll.includes(q)) ? "" : "none"; });
+            rows.forEach((r) => { r.style.display = (!q || r.dataset.name.includes(q) || r.dataset.roll.includes(q)) ? "" : "none"; });
+            showTableView();
+            sortRecords();
+            updateMetrics();
+        }
+
+        filterInput?.addEventListener("input", filterRecords);
+        sortSelect?.addEventListener("change", sortRecords);
+
+        if (new URLSearchParams(window.location.search).has("search_roll")) showTableView();
+        sortRecords();
+        updateMetrics();
+
+        document.querySelectorAll(".delete-form").forEach((form) => {
+            form.addEventListener("submit", (e) => {
+                const name = form.dataset.name || "this student";
+                if (!window.confirm(`Delete ${name}'s record permanently?`)) e.preventDefault();
+            });
+        });
+    </script>
+</body>
+</html>
